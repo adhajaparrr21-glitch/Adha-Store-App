@@ -2,10 +2,15 @@
 session_start();
 include 'koneksi.php';
 
+// Mencatat cookie kunjungan terakhir (memenuhi syarat Cookies PHP)
+setcookie("kunjungan_terakhir", date("d-m-Y H:i"), time() + (86400 * 7), "/");
+
 $filter = isset($_GET['paket']) ? $_GET['paket'] : 'semua';
 
 if ($filter == 'pelajar') {
     $query = "SELECT * FROM produk WHERE tipe_paket = 'Pelajar'";
+} elseif ($filter == 'mahasiswa') {
+    $query = "SELECT * FROM produk WHERE tipe_paket = 'Mahasiswa'";
 } elseif ($filter == 'umum') {
     $query = "SELECT * FROM produk WHERE tipe_paket = 'Umum'";
 } else {
@@ -82,7 +87,6 @@ $produk = mysqli_query($conn, $query);
             filter: drop-shadow(0 8px 18px rgba(0, 242, 254, 0.25));
         }
 
-        /* Astronot melayang santai di kiri */
         .astro-float {
             top: 60px; left: 6%;
             width: 115px;
@@ -93,7 +97,6 @@ $produk = mysqli_query($conn, $query);
             50% { transform: translate(18px, -22px) rotate(8deg); }
         }
 
-        /* Kucing luar angkasa melayang di kanan atas */
         .cat-float {
             top: 45px; right: 7%;
             width: 105px;
@@ -104,7 +107,6 @@ $produk = mysqli_query($conn, $query);
             50% { transform: translate(-16px, -18px) rotate(-7deg); }
         }
 
-        /* Roket terbang melintas dari kiri bawah ke kanan atas */
         .rocket-fly {
             bottom: 30px; left: -120px;
             width: 85px;
@@ -122,13 +124,11 @@ $produk = mysqli_query($conn, $query);
             .rocket-fly { width: 55px; }
         }
 
-        /* ANIMASI MELAYANG BEBAS (FLOATING) */
         @keyframes floatSlow {
             0%, 100% { transform: translateY(0px); }
             50% { transform: translateY(-7px); }
         }
 
-        /* ANIMASI MUNCUL SAAT DI-SCROLL */
         .reveal {
             opacity: 0;
             transform: translateY(28px);
@@ -158,6 +158,11 @@ $produk = mysqli_query($conn, $query);
         .theme-toggle {
             background: var(--card-bg); border: 1px solid var(--card-border); color: var(--text-main);
             padding: 7px 14px; border-radius: 20px; cursor: pointer; font-size: 12px; font-weight: bold;
+        }
+        .status-pill {
+            background: rgba(0, 242, 254, 0.14); color: var(--accent-cyan);
+            border: 1px solid rgba(0, 242, 254, 0.35); padding: 3px 10px;
+            border-radius: 99px; font-size: 11px; font-weight: 800;
         }
         .btn-masuk { color: var(--text-main); text-decoration: none; font-size: 13px; font-weight: 700; }
         .btn-daftar {
@@ -253,8 +258,9 @@ $produk = mysqli_query($conn, $query);
             padding: 4px 10px; border-radius: 20px; color: #fff;
         }
         .badge.pelajar { background: #22c55e; }
+        .badge.mahasiswa { background: #8b5cf6; }
         .badge.umum { background: #3b82f6; }
-        .card h3 { margin: 18px 0 6px; font-size: 20px; }
+        .card h3 { margin: 22px 0 6px; font-size: 20px; }
         .card p.varian { color: var(--text-sub); font-size: 13px; margin-bottom: 10px; }
         .stok-info { font-size: 12px; font-weight: bold; margin-bottom: 12px; }
         .stok-ready { color: #22c55e; }
@@ -366,9 +372,9 @@ $produk = mysqli_query($conn, $query);
 
     <nav class="navbar">
         <a href="index.php" class="logo" style="display: flex; align-items: center; gap: 10px;">
-    <img src="Logo ADHA STORE.png" alt="Logo" style="height: 36px; border-radius: 8px;">
-    Adha <span>Store App</span>
-</a>
+            <img src="Logo ADHA STORE.png" alt="Logo" style="height: 36px; border-radius: 8px;">
+            Adha <span>Store App</span>
+        </a>
         <ul class="nav-links">
             <li><a href="index.php" class="active">HOME</a></li>
             <li><a href="#katalog">KATALOG</a></li>
@@ -380,6 +386,8 @@ $produk = mysqli_query($conn, $query);
             <?php if (isset($_SESSION['user_id'])): ?>
                 <?php if ($_SESSION['username'] === 'admin' || (isset($_SESSION['role']) && $_SESSION['role'] === 'admin')): ?>
                     <a href="admin.php" class="btn-daftar" style="padding: 6px 12px; font-size: 12px;">⚙️ Kelola Produk</a>
+                <?php elseif (isset($_SESSION['status_pengguna'])): ?>
+                    <span class="status-pill"><?= htmlspecialchars($_SESSION['status_pengguna']); ?></span>
                 <?php endif; ?>
                 <span style="font-size: 13px;">Halo, <b><?= htmlspecialchars($_SESSION['username']); ?></b></span>
                 <a href="logout.php" class="logout">Logout</a>
@@ -409,9 +417,7 @@ $produk = mysqli_query($conn, $query);
             <path d="M88 78 Q 112 62, 105 40" stroke="#fb923c" stroke-width="7" stroke-linecap="round" fill="none"/>
             <ellipse cx="64" cy="76" rx="24" ry="18" fill="#fb923c" stroke="#7c2d12" stroke-width="2.5"/>
             <path d="M46 88 L 42 102 M 58 90 L 56 104 M 74 88 L 76 102" stroke="#fb923c" stroke-width="6" stroke-linecap="round"/>
-            <!-- Helm Kaca -->
             <circle cx="54" cy="44" r="24" fill="rgba(0, 242, 254, 0.18)" stroke="#00f2fe" stroke-width="2.5"/>
-            <!-- Kepala & Telinga Kucing -->
             <polygon points="38,34 42,18 50,30" fill="#fb923c"/>
             <polygon points="58,30 66,18 70,34" fill="#fb923c"/>
             <circle cx="54" cy="44" r="16" fill="#fdba74"/>
@@ -435,9 +441,9 @@ $produk = mysqli_query($conn, $query);
     <section class="hero">
         <div class="pill-badge">
             <span class="pill-tag">Promo</span>
-            <span>Tersedia Paket Hemat Pelajar & Mahasiswa →</span>
+            <span>Tersedia Paket Hemat Pelajar, Mahasiswa & Umum →</span>
         </div>
-        <h1>Akses Aplikasi Premium<br>Mulai Dari <span>Rp 10.000</span></h1>
+        <h1>Akses Aplikasi Premium<br>Mulai Dari <span>Rp 5.000</span></h1>
         <p>Nikmati Canva Pro, ChatGPT AI, Gemini AI, Spotify, dan YouTube Premium dalam satu portal cepat dengan harga bersahabat.</p>
         <div class="hero-buttons">
             <a href="#katalog" class="btn-primary">MULAI SEKARANG →</a>
@@ -479,8 +485,8 @@ $produk = mysqli_query($conn, $query);
         <div class="feature-box">
             <div class="feature-icon">🎓</div>
             <div>
-                <h4>Harga Ramah Mahasiswa</h4>
-                <p>Tersedia kategori khusus Pelajar & Mahasiswa untuk menunjang tugas kuliah.</p>
+                <h4>Harga Ramah Pelajar & Mahasiswa</h4>
+                <p>Tersedia kategori khusus Pelajar & Mahasiswa untuk menunjang tugas sekolah maupun kuliah.</p>
             </div>
         </div>
         <div class="feature-box">
@@ -497,8 +503,9 @@ $produk = mysqli_query($conn, $query);
         <div class="filter-bar">
             <div class="filter-container">
                 <a href="index.php#katalog" class="btn-filter <?= $filter == 'semua' ? 'active' : ''; ?>">Semua Paket</a>
-                <a href="index.php?paket=pelajar#katalog" class="btn-filter <?= $filter == 'pelajar' ? 'active' : ''; ?>">🎓 Paket Pelajar/Mahasiswa</a>
-                <a href="index.php?paket=umum#katalog" class="btn-filter <?= $filter == 'umum' ? 'active' : ''; ?>">💼 Paket Umum</a>
+                <a href="index.php?paket=pelajar#katalog" class="btn-filter <?= $filter == 'pelajar' ? 'active' : ''; ?>">🎒 Pelajar</a>
+                <a href="index.php?paket=mahasiswa#katalog" class="btn-filter <?= $filter == 'mahasiswa' ? 'active' : ''; ?>">🎓 Mahasiswa</a>
+                <a href="index.php?paket=umum#katalog" class="btn-filter <?= $filter == 'umum' ? 'active' : ''; ?>">💼 Umum</a>
             </div>
             <input type="text" id="searchInput" class="search-box" placeholder="🔍 Cari aplikasi..." onkeyup="filterProduk()">
         </div>
@@ -506,13 +513,12 @@ $produk = mysqli_query($conn, $query);
         <div class="grid">
             <?php while($item = mysqli_fetch_assoc($produk)): ?>
                 <?php 
-                    $pesan = "Halo Admin, saya mau order " . $item['nama_app'] . " (" . $item['varian'] . ") kategori " . $item['tipe_paket'];
-                    $link_wa = "https://wa.me/6281384673217?text=" . urlencode($pesan);
-                    $badge_class = strtolower($item['tipe_paket']) == 'pelajar' ? 'pelajar' : 'umum';
+                    $label_paket = htmlspecialchars($item['tipe_paket']);
+                    $badge_class = strtolower($item['tipe_paket']);
                     $stok = isset($item['stok']) ? (int)$item['stok'] : 10;
                 ?>
                 <div class="card product-card">
-                    <span class="badge <?= $badge_class; ?>"><?= htmlspecialchars($item['tipe_paket']); ?></span>
+                    <span class="badge <?= $badge_class; ?>"><?= $label_paket; ?></span>
                     <h3 class="app-name"><?= htmlspecialchars($item['nama_app']); ?></h3>
                     <p class="varian"><?= htmlspecialchars($item['varian']); ?></p>
                     <?php if ($stok > 0): ?>
@@ -522,7 +528,7 @@ $produk = mysqli_query($conn, $query);
                     <?php endif; ?>
                     <p class="harga">Rp <?= number_format($item['harga'], 0, ',', '.'); ?></p>
                     <?php if ($stok > 0): ?>
-                        <a href="<?= $link_wa; ?>" target="_blank" class="btn-wa">Pesan via WA</a>
+                        <a href="checkout.php?id=<?= $item['id']; ?>" class="btn-wa">Checkout Sekarang →</a>
                     <?php else: ?>
                         <span class="btn-disabled">Stok Habis</span>
                     <?php endif; ?>
@@ -534,7 +540,7 @@ $produk = mysqli_query($conn, $query);
     <!-- TESTIMONI PELANGGAN -->
     <section class="testi-section reveal">
         <h2 class="faq-title">Apa Kata <span>Mereka?</span></h2>
-        <p class="faq-sub">Ulasan asli dari teman-teman mahasiswa dan pelanggan Adha Store App.</p>
+        <p class="faq-sub">Ulasan asli dari teman-teman pelajar, mahasiswa, dan pelanggan Adha Store App.</p>
 
         <div class="testi-grid">
             <div class="testi-card">
@@ -569,7 +575,7 @@ $produk = mysqli_query($conn, $query);
 
         <details class="faq-item">
             <summary>Bagaimana cara memesan dan metode pembayarannya?</summary>
-            <p>Pilih aplikasi di katalog, lalu klik tombol <b>Pesan via WA</b>. Kamu akan langsung terhubung ke WhatsApp admin untuk pembayaran via <b>QRIS</b> atau <b>Transfer Bank Mandiri</b>.</p>
+            <p>Pilih aplikasi di katalog, lalu klik tombol <b>Checkout Sekarang</b>. Pilih metode pembayaran <b>QRIS</b> atau <b>Transfer Bank Mandiri</b> untuk mencatat invoice otomatis sebelum konfirmasi ke WhatsApp admin.</p>
         </details>
 
         <details class="faq-item">
@@ -591,7 +597,7 @@ $produk = mysqli_query($conn, $query);
         <div class="footer-grid">
             <div class="footer-col">
                 <h3 style="color: var(--text-main); font-size: 20px; margin-bottom: 10px;">⚡ Adha <span style="color: var(--accent-cyan);">Store App</span></h3>
-                <p style="line-height: 1.6;">Portal Layanan Digital & Aplikasi Premium Terjangkau untuk Pelajar dan Umum.</p>
+                <p style="line-height: 1.6;">Portal Layanan Digital & Aplikasi Premium Terjangkau untuk Pelajar, Mahasiswa, dan Umum.</p>
                 <a href="#" class="btn-top">↑ KEMBALI KE ATAS</a>
             </div>
             <div class="footer-col">
@@ -642,7 +648,7 @@ $produk = mysqli_query($conn, $query);
             }
         }
 
-        // 2. FILTER PENCARIAN PRODUK
+        // 2. FILTER PENCARIAN PRODUK (DOM)
         function filterProduk() {
             const input = document.getElementById('searchInput').value.toLowerCase();
             const cards = document.getElementsByClassName('product-card');
